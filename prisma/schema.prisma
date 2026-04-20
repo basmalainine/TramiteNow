@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+ }
+
+model User {
+  id            Int         @id @default(autoincrement())
+  email         String      @unique // El campo está aquí correctamente
+  nombre        String?
+  dni           String?     @unique
+  nacionalidad  String?
+  provincia     String?
+  fechaLlegada  DateTime?
+  situacion     String?
+  createdAt     DateTime    @default(now())
+  
+  documentos    Documento[]
+  rutas         Ruta[]
+}
+
+model Ruta {
+  id              Int      @id @default(autoincrement())
+  objetivo        String
+  estadoGeneral   String   @default("ANALIZANDO")
+  pasoActual      Int      @default(0) 
+  datos           Json     
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  userId          Int
+  user            User     @relation(fields: [userId], references: [id])
+}
+
+model Documento {
+  id          Int      @id @default(autoincrement())
+  nombre      String   
+  url         String   
+  tipo        String?  
+  createdAt   DateTime @default(now())
+  
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id])
+}
